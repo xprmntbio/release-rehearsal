@@ -1,0 +1,51 @@
+{
+  "id": "control",
+  "title": "Ticket lookup index",
+  "seed": "CREATE TABLE tickets (seat text PRIMARY KEY, status text NOT NULL); INSERT INTO tickets VALUES ('A01','confirmed'),('B12','confirmed'),('D04','cancelled');",
+  "readers": {
+    "v1": "SELECT seat FROM tickets WHERE status = 'confirmed' ORDER BY seat",
+    "v2": "SELECT seat FROM tickets WHERE status = 'confirmed' ORDER BY seat"
+  },
+  "write": "INSERT INTO tickets VALUES ('C15','confirmed');",
+  "state": "SELECT seat, status, to_regclass('tickets_status_idx') IS NOT NULL AS indexed FROM tickets ORDER BY seat",
+  "before": {
+    "ids": [
+      "A01",
+      "B12"
+    ],
+    "rows": [
+      {"seat": "A01", "status": "confirmed", "indexed": false},
+      {"seat": "B12", "status": "confirmed", "indexed": false},
+      {"seat": "D04", "status": "cancelled", "indexed": false}
+    ]
+  },
+  "migrations": [
+    {
+      "file": "migrations/001_index.sql",
+      "expect": {
+        "ids": [
+          "A01",
+          "B12"
+        ],
+        "rows": [
+          {"seat": "A01", "status": "confirmed", "indexed": true},
+          {"seat": "B12", "status": "confirmed", "indexed": true},
+          {"seat": "D04", "status": "cancelled", "indexed": true}
+        ]
+      }
+    }
+  ],
+  "after": {
+    "ids": [
+      "A01",
+      "B12",
+      "C15"
+    ],
+    "rows": [
+      {"seat": "A01", "status": "confirmed", "indexed": true},
+      {"seat": "B12", "status": "confirmed", "indexed": true},
+      {"seat": "C15", "status": "confirmed", "indexed": true},
+      {"seat": "D04", "status": "cancelled", "indexed": true}
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src {{origin}}; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Door list · Release Rehearsal</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f8f8f3;color:#173630;font:16px/1.5 system-ui}
+    main{max-width:32rem;margin:10vh auto;padding:1.65rem}header,li{display:flex;align-items:center;justify-content:space-between}
+    header{font-size:.83rem;font-weight:650;color:#4b655c}h1{font-size:clamp(2rem,7vw,3.2rem);letter-spacing:-.055em;margin:.8rem 0 0}
+    p{margin:.2rem 0 1.45rem;color:#50635e}ul{list-style:none;padding:0}
+    li{font:600 1.8rem ui-monospace,monospace;background:#fff;border:1px solid #cddad5;border-radius:.5rem;padding:1rem 1.25rem;margin-top:.65rem}
+    li::after{content:"Admit";font:600 .85rem system-ui;color:#076341}small{color:#50635e}
+  </style>
+</head>
+<body>
+  <main data-site="{{site}}" data-build="{{marker}}" data-state="loading">
+    <header><span>RELEASE REHEARSAL</span><span id="version"></span></header>
+    <h1>Door list</h1>
+    <p role="status">Loading tickets…</p>
+    <ul aria-label="Eligible seats"></ul>
+    <small>Public test preview · Synthetic tickets only</small>
+  </main>
+  <script type="module">
+    const { endpoint, key } = {{settings}};
+    const main = document.querySelector('main');
+    const text = main.querySelector('p');
+    document.querySelector('#version').textContent = main.dataset.site;
+    try {
+      const response = await fetch(endpoint, {
+        headers: { apikey: key }, credentials: 'include', cache: 'no-store', redirect: 'error'
+      });
+      if (!response.ok) throw Error();
+      const rows = await response.json();
+      if (!Array.isArray(rows)) throw Error();
+      const items = rows.map(({ seat }) => {
+        if (typeof seat !== 'string') throw Error();
+        const li = document.createElement('li');
+        li.textContent = seat;
+        return li;
+      });
+      main.querySelector('ul').replaceChildren(...items);
+      text.textContent = rows.length ? rows.length + ' eligible tickets' : 'No eligible tickets';
+      main.dataset.state = 'ready';
+    } catch {
+      text.textContent = 'Ticket service unavailable';
+      main.dataset.state = 'failed';
+    }
+  </script>
+</body>
+</html>

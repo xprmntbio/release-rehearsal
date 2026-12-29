@@ -1,0 +1,32 @@
+{
+  "name": "release-rehearsal",
+  "description": "Exercise business outcomes before, during and after an Amplify Gen 3 release",
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "dev": "node tools/build.mjs --serve",
+    "portable": "node tools/build.mjs --portable",
+    "rehearse": "node engine/cli.mjs",
+    "test": "node --test engine/*.test.mjs drill/test.mjs tests/*.test.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "verify": "npm run build && npm run portable && npm test && npm run test:browser"
+  },
+  "dependencies": {
+    "@aws-amplifygen3/backend-client-js": "1.0.0",
+    "@electric-sql/pglite": "0.3.15"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.1"
+  },
+  "overrides": {
+    "better-auth": "1.7.16"
+  }
+}

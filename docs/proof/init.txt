@@ -1,0 +1,17 @@
+$ aws --version
+aws-cli/2.44.9 Python/3.14.11 Linux/6.18.64 exe/x86_64.debian.13
+$ aws agent-toolkit list-installed-skills --agent codex --no-sign-request
+{
+    "skills": [
+        {
+            "agent": "Codex",
+            "name": "aws-amplify",
+            "path": "~/.agents/skills/aws-amplify/SKILL.md"
+        }
+    ]
+}
+
+$ aws amplifygen3 local init --type fullstack --skip-install --output json --no-sign-request
+Using an AI coding agent? Install the Amplify Gen 3 skill so the agent knows the Gen 3 commands and config:
+  aws agent-toolkit add-skill --skill-name aws-amplify
+{"ok": true, "data": {"app": "release-rehearsal", "type": "fullstack", "config": "amplify.jsonc (created)", "path": "<project>"}, "next_steps": ["Add SQL files to migrations/", "aws amplifygen3 local run", "aws amplifygen3 deploy"]}

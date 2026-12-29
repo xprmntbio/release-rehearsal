@@ -1,0 +1,27 @@
+{
+  "name": "release-rehearsal",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    "install": "npm ci",
+    "build": "npm run build -- --require-backend",
+    "output_directory": "dist"
+  },
+  "backend": {
+    "auth": {
+      "appName": "Release Rehearsal",
+      "emailAndPassword": {
+        "enabled": true,
+        "autoSignIn": true,
+        "minPasswordLength": 8,
+        "requireEmailVerification": false
+      }
+    },
+    "database": {
+      "maxBackendCapacityUnits": 1,
+      "backupRetentionDays": 1
+    }
+  }
+}

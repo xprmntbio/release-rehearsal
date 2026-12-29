@@ -1,0 +1,46 @@
+{
+  "id": "catalog",
+  "title": "Storefront visibility",
+  "seed": "CREATE TABLE products (sku text PRIMARY KEY, visibility integer NOT NULL); INSERT INTO products VALUES ('BK-01',1),('BK-02',0);",
+  "readers": {
+    "v1": "SELECT sku FROM products WHERE visibility = 1 ORDER BY sku",
+    "v2": "SELECT sku FROM products WHERE visibility = 2 ORDER BY sku"
+  },
+  "write": "INSERT INTO products VALUES ('BK-03',2),('BK-04',1);",
+  "state": "SELECT sku, visibility FROM products ORDER BY sku",
+  "before": {
+    "ids": [
+      "BK-01"
+    ],
+    "rows": [
+      {"sku": "BK-01", "visibility": 1},
+      {"sku": "BK-02", "visibility": 0}
+    ]
+  },
+  "migrations": [
+    {
+      "file": "migrations/001_visibility.sql",
+      "expect": {
+        "ids": [
+          "BK-01"
+        ],
+        "rows": [
+          {"sku": "BK-01", "visibility": 2},
+          {"sku": "BK-02", "visibility": 1}
+        ]
+      }
+    }
+  ],
+  "after": {
+    "ids": [
+      "BK-01",
+      "BK-03"
+    ],
+    "rows": [
+      {"sku": "BK-01", "visibility": 2},
+      {"sku": "BK-02", "visibility": 1},
+      {"sku": "BK-03", "visibility": 2},
+      {"sku": "BK-04", "visibility": 1}
+    ]
+  }
+}

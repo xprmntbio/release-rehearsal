@@ -1,0 +1,104 @@
++ node -v
+v24.24.0
++ npm ci --no-audit --no-fund
+
+added 62 packages in 3s
++ npm audit
+found 0 vulnerabilities
++ npm run verify
+
+> release-rehearsal@1.0.0 verify
+> npm run build && npm run portable && npm test && npm run test:browser
+
+
+> release-rehearsal@1.0.0 build
+> node tools/build.mjs
+
+Built local site.
+
+> release-rehearsal@1.0.0 portable
+> node tools/build.mjs --portable
+
+Built portable file with embedded PostgreSQL.
+
+> release-rehearsal@1.0.0 test
+> node --test engine/*.test.mjs drill/test.mjs tests/*.test.mjs
+
+✔ CLI stays offline without explicit execution and refuses target overrides (2567.958434ms)
+✔ exact seat sets catch cancellation leakage and duplicate entries (1.180092ms)
+✔ original reader blocks and bridge passes four rendered, database-backed stages (1585.574859ms)
+✔ wrong accounts and name collisions fail before creation (4.96032ms)
+✔ branch drift, missing manual promotion, 503, stale page and silent rollback no-op are inconclusive (2053.965276ms)
+✔ subprocess adapter stops at wrong identity and protects partial reports (934.733674ms)
+✔ embedded examples match the CLI fixtures and SQL files (2105.15392ms)
+✔ the real SQL succeeds while old ticket IDs vanish, including the V2 write (37.444174ms)
+✔ only the earlier reader changes in the compatibility release (54.123081ms)
+✔ a second schema exposes drafts in place of listed products at equal counts (23.035695ms)
+✔ a harmless migration passes and its index exists (25.219921ms)
+✔ V1 insert fails between commits even on a successful deployment path (160.709749ms)
+✔ a deliberate second-file failure rolls back the new default and preserves file one (112.420023ms)
+✔ interrupting file one restores the seed and skips V2 entirely (23.558388ms)
+✔ wrong database state fails even when every visible ID is correct (35.032125ms)
+✔ reader must produce a set, independent of order, with no duplicates or nulls (70.915895ms)
+✔ readers run read-only and failed V2 writes never yield a pass (36.603353ms)
+✔ invalid inputs cannot silently pass (0.706491ms)
+✔ migration errors cannot masquerade as injected faults or pollute the next run (40.389368ms)
+✔ CLI exit codes distinguish a pass, a mismatch and invalid input (2929.266605ms)
+▶ Amplify migration and RPCs in an isolated PostgreSQL database
+  ✔ RPC results match the committed migrations in both ticket fixtures (111.099205ms)
+  ✔ two previous readers see different seats in the same statement (13.476687ms)
+  ✔ an authenticated save fixes all values except the mode (15.768597ms)
+  ✔ the link reveals exactly one report and leaves no access behind (37.600561ms)
+  ✔ history is bounded and deleting a user removes their links (21.735177ms)
+✔ Amplify migration and RPCs in an isolated PostgreSQL database (2325.763039ms)
+✔ A status recipe accepts labels only and ignores user-supplied SQL fields (2.011405ms)
+✔ Preview report import displays observed mismatches even with a contradictory stage flag (0.71837ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7793.746905
+
+> release-rehearsal@1.0.0 test:browser
+> node tests/browser.mjs
+
+Portable browser, all examples, local report import, generated recipes and CLI passed.
+SDK and SQL interactions (simulated transport, synthetic authentication) [
+  [ 'rr_rehearse', false ],
+  [ 'rr_save', true ],
+  [ 'rr_read', false ],
+  [ 'rr_mine', true ],
+  [ 'rr_revoke', true ],
+  [ 'rr_read', false ]
+]
+Axe audits 16 observations []
++ node tools/compare.mjs
+| Case | V2 only | Rollback query runs | Rollback count | Rollback IDs | Every checkpoint incl. writes |
+|---|---|---|---|---|---|
+| ticket | Pass | Pass | Fail | Fail | Fail |
+| bridge | Pass | Pass | Pass | Pass | Pass |
+| catalog | Pass | Pass | Pass | Fail | Fail |
+| control | Pass | Pass | Pass | Pass | Pass |
+| split | Pass | Pass | Pass | Pass | Fail |
+| fixed | Pass | Pass | Pass | Pass | Pass |
++ node drill/run.mjs
+Release Rehearsal • offline plan • no AWS calls
+  1  Confirm account. Create a fresh scratch app, IAM roles and hosted backend.
+  2  Deploy the prior site to preview. Expect A01 and B12. D04 is cancelled.
+  3  Freeze automatic promotion. Deploy v2 and migrate confirmed to issued.
+     Read the prior site again. A01 and B12 should still appear.
+  4  Promote v2 in preview. Insert C15 and verify A01, B12 and C15.
+  5  Roll back only the site. Verify the prior version and the same three seats.
+
+Run only in a dedicated sandbox with room for a new backend per variant.
+Public synthetic data. AWS resources persist. Usage can incur charges.
+Review drill/README.md before running. No cleanup or production deployment.
+
+node drill/run.mjs --execute --account <12 digits> --region <region>
+                   [--prior v1|bridge|both] [--out report.json]
+Default prior is v1. Set AWS_PROFILE, AWS_AMPLIFY_PSQL_BIN and optionally CHROMIUM_PATH.
++ echo 'Local verification complete.'
+Local verification complete.

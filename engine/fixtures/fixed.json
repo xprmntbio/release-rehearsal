@@ -1,0 +1,59 @@
+{
+  "id": "fixed",
+  "title": "Booking default from the first file",
+  "seed": "CREATE TABLE bookings (seat text PRIMARY KEY); INSERT INTO bookings VALUES ('A01');",
+  "readers": {
+    "v1": "SELECT seat FROM bookings ORDER BY seat",
+    "v2": "SELECT seat FROM bookings WHERE delivery_method IN ('pickup','email') ORDER BY seat"
+  },
+  "probe": {
+    "sql": "INSERT INTO bookings (seat) VALUES ('B12') RETURNING seat",
+    "rows": [
+      {"seat": "B12"}
+    ]
+  },
+  "write": "INSERT INTO bookings (seat,delivery_method) VALUES ('C15','email');",
+  "state": "SELECT seat, to_jsonb(b)->>'delivery_method' AS delivery_method, c.is_nullable AS nullable, c.column_default AS default_sql FROM bookings b LEFT JOIN information_schema.columns c ON c.table_schema = current_schema() AND c.table_name = 'bookings' AND c.column_name = 'delivery_method' ORDER BY seat",
+  "before": {
+    "ids": [
+      "A01"
+    ],
+    "rows": [
+      {"seat": "A01", "delivery_method": null, "nullable": null, "default_sql": null}
+    ]
+  },
+  "migrations": [
+    {
+      "file": "migrations/001_with_default.sql",
+      "expect": {
+        "ids": [
+          "A01"
+        ],
+        "rows": [
+          {"seat": "A01", "delivery_method": "pickup", "nullable": "NO", "default_sql": "'pickup'::text"}
+        ]
+      }
+    },
+    {
+      "file": "migrations/002_default.sql",
+      "expect": {
+        "ids": [
+          "A01"
+        ],
+        "rows": [
+          {"seat": "A01", "delivery_method": "pickup", "nullable": "NO", "default_sql": "'pickup'::text"}
+        ]
+      }
+    }
+  ],
+  "after": {
+    "ids": [
+      "A01",
+      "C15"
+    ],
+    "rows": [
+      {"seat": "A01", "delivery_method": "pickup", "nullable": "NO", "default_sql": "'pickup'::text"},
+      {"seat": "C15", "delivery_method": "email", "nullable": "NO", "default_sql": "'pickup'::text"}
+    ]
+  }
+}

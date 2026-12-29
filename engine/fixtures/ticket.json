@@ -1,0 +1,51 @@
+{
+  "id": "ticket",
+  "title": "Ticket check-in",
+  "seed": "CREATE TABLE tickets (seat text PRIMARY KEY, status text NOT NULL); INSERT INTO tickets VALUES ('A01','confirmed'),('B12','confirmed'),('D04','cancelled');",
+  "readers": {
+    "v1": "SELECT seat FROM tickets WHERE status = 'confirmed' ORDER BY seat",
+    "v2": "SELECT seat FROM tickets WHERE status = 'issued' ORDER BY seat"
+  },
+  "write": "INSERT INTO tickets VALUES ('C15','issued');",
+  "state": "SELECT seat, status FROM tickets ORDER BY seat",
+  "before": {
+    "ids": [
+      "A01",
+      "B12"
+    ],
+    "rows": [
+      {"seat": "A01", "status": "confirmed"},
+      {"seat": "B12", "status": "confirmed"},
+      {"seat": "D04", "status": "cancelled"}
+    ]
+  },
+  "migrations": [
+    {
+      "file": "migrations/001_issue.sql",
+      "expect": {
+        "ids": [
+          "A01",
+          "B12"
+        ],
+        "rows": [
+          {"seat": "A01", "status": "issued"},
+          {"seat": "B12", "status": "issued"},
+          {"seat": "D04", "status": "cancelled"}
+        ]
+      }
+    }
+  ],
+  "after": {
+    "ids": [
+      "A01",
+      "B12",
+      "C15"
+    ],
+    "rows": [
+      {"seat": "A01", "status": "issued"},
+      {"seat": "B12", "status": "issued"},
+      {"seat": "C15", "status": "issued"},
+      {"seat": "D04", "status": "cancelled"}
+    ]
+  }
+}
